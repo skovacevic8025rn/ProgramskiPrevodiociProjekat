@@ -1,0 +1,32 @@
+valid/primer-01.mc|[OK] Primer 1: while i aritmetika
+valid/primer-02.mc|[OK] Primer 2: if/else i poziv funkcije
+valid/primer-03.mc|[OK] Primer 3: rekurzija
+valid/primer-04.mc|[OK] Primer 4: parni brojevi bez % (celobrojno deljenje)
+valid/primer-05.mc|[OK] Primer 5: bool, string, !
+valid/primer-06.mc|[OK] Primer 6: sencenje promenljivih
+valid/primer-07.mc|[OK] Primer 7: preopterecenje funkcija
+valid/primer-08.mc|[OK] Primer 8: else pripada najblizem if-u
+valid/primer-09.mc|[OK] Primer 9: poziv pre definicije, bool rezultat
+valid/primer-10.mc|[OK] Primer 10: int x = x + 3; (desni x je iz spoljasnjeg opsega)
+valid/primer-11.mc|[OK] Primer 11: lanac else if
+valid/primer-12.mc|[OK] Primer 12: ugnjezdene petlje i blokovi
+lex/primer-01.mc|[LEKS] Primer 1: Nedozvoljeno slovo (Cirilica)
+lex/primer-02.mc|[LEKS] Primer 2: Nepoznat znak
+lex/primer-03.mc|[LEKS] Primer 3: Prevelik ceo broj
+lex/primer-04.mc|[LEKS] Primer 4: Decimalan broj
+lex/primer-05.mc|[LEKS] Primer 5: Pokusaj novog reda preko \n
+lex/primer-06.mc|[LEKS] Primer 6: String bez zatvorenih navodnika
+lex/primer-07.mc|[LEKS] Primer 7: Negativan broj van opsega (-2147483648)
+lex/primer-08.mc|[LEKS] Primer 8: Tab unutar stringa
+lex/primer-09.mc|[LEKS] Primer 9: String koji se nastavlja u novom redu
+lex/primer-10.mc|[LEKS] Primer 10: Logicki operatori
+syntax/primer-01.mc|[SINT] Primer 1: Nedostaje tacka-zarez
+syntax/primer-02.mc|[SINT] Primer 2: Nezatvorena obicna zagrada
+syntax/primer-03.mc|[SINT] Primer 3: Prazan return
+syntax/primer-04.mc|[SINT] Primer 4: Parametar funkcije bez tipa
+syntax/primer-05.mc|[SINT] Primer 5: Nezatvoren blok
+syntax/primer-06.mc|[SINT] Primer 6: Pogresno napisan tip int
+syntax/primer-07.mc|[SINT] Primer 7: Nedostaje izraz pri inicijalizaciji promenljive
+syntax/primer-08.mc|[SINT] Primer 8: Nedostaje uslov u while petlji
+syntax/primer-09.mc|[SINT] Primer 9: Nedostaje telo funkcije
+syntax/primer-10.mc|[SINT] Primer 10: Pogresno napisan else if

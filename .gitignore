@@ -1,0 +1,10 @@
+# Maven i IntelliJ izlaz
+target/
+out/
+.idea/
+*.iml
+
+# Lokalni podaci
+.env
+.env.*
+*.log

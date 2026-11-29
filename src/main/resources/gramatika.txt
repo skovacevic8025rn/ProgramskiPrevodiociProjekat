@@ -1,0 +1,39 @@
+MiniC gramatika (EBNF)
+
+Zapis: { X } nula ili više ponavljanja, [ X ] opcioni deo.
+IDENT, NUMBER, STRING_LITERAL i EOF su tokeni iz leksičke analize.
+Razmaci i komentari (//) se preskaču u leksičkoj analizi.
+
+program      = functionDecl { functionDecl } EOF ;
+functionDecl = ( "int" | "bool" ) IDENT "(" [ parameter { "," parameter } ] ")" block ;
+parameter    = ( "int" | "bool" ) IDENT ;
+
+statement    = declaration
+             | IDENT namedStatementTail
+             | printStmt | returnStmt | ifStmt | whileStmt | block ;
+declaration  = ( "int" | "bool" | "string" ) IDENT "=" expression ";" ;
+namedStatementTail = "=" expression ";"        (dodela)
+                   | callSuffix ";" ;          (poziv funkcije)
+printStmt    = "print" "(" expression ")" ";" ;
+returnStmt   = "return" expression ";" ;
+ifStmt       = "if" "(" expression ")" statement [ "else" statement ] ;
+whileStmt    = "while" "(" expression ")" block ;
+block        = "{" { statement } "}" ;
+
+expression   = equality ;
+equality     = comparison { ( "==" | "!=" ) comparison } ;
+comparison   = term { ( "<" | "<=" | ">" | ">=" ) term } ;
+term         = factor { ( "+" | "-" ) factor } ;
+factor       = unary { ( "*" | "/" ) unary } ;
+unary        = ( "-" | "!" ) unary | primary ;
+primary      = NUMBER | STRING_LITERAL | "true" | "false"
+             | IDENT [ callSuffix ]
+             | "(" expression ")" ;
+callSuffix   = "(" [ expression { "," expression } ] ")" ;
+
+Napomene
+- Prioritet operatora je ugrađen u redosled pravila: ==, != su najslabiji,
+  zatim poređenja, pa + -, pa * /, pa unarni - i !.
+- IDENT [ callSuffix ] i IDENT namedStatementTail su faktorisani tako da se izbor
+  donosi samo na osnovu jednog sledećeg tokena (LL(1)).
+- Dangling else: else pripada najbližem if-u koji još nema else.
