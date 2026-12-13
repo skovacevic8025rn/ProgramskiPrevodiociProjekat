@@ -12,7 +12,10 @@ import raf.pp.minic.Diagnostic.Phase;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Svi primeri iz resources/examples: ispravni prolaze, a svaki primer greške daje tačno očekivanu vrstu greške. */
+/**
+ * Svi primeri iz resources/examples: ispravni prolaze sve tri analize,
+ * a svaki primer greške daje tačno očekivanu vrstu greške.
+ */
 final class ExamplesTest {
 
     private record Example(String path, String source) {}
@@ -58,6 +61,29 @@ final class ExamplesTest {
             assertTrue(r.lexicalOk(), e.path() + ": leksika mora da prođe");
             assertEquals(1, r.errors().size(), e.path());
             assertEquals(Phase.SYNTAX, r.errors().get(0).phase(), e.path());
+        }
+    }
+
+    @Test void semantickiPrimeriDajuTacnoJednuSemantickuGresku() throws IOException {
+        List<Example> examples = load("semantic");
+        assertEquals(16, examples.size());
+        for (Example e : examples) {
+            MiniC.Result r = MiniC.analyze(e.source());
+            assertTrue(r.syntaxOk(), e.path() + ": leksika i sintaksa moraju da prođu");
+            assertEquals(1, r.errors().size(), e.path());
+            assertEquals(Phase.SEMANTIC, r.errors().get(0).phase(), e.path());
+            assertNull(r.analysis(), e.path());
+        }
+    }
+
+    @Test void pozicijeSemantickihGresaka() throws IOException {
+        int[][] semantic = {{4, 9}, {6, 13}, {7, 11}, {2, 18}, {4, 11}, {1, 5}, {6, 5}, {7, 11},
+                {7, 16}, {1, 5}, {1, 34}, {2, 12}, {3, 5}, {6, 11}, {2, 5}, {1, 5}};
+        List<Example> s = load("semantic");
+        for (int i = 0; i < semantic.length; i++) {
+            Diagnostic d = MiniC.analyze(s.get(i).source()).errors().get(0);
+            assertEquals(semantic[i][0], d.line(), s.get(i).path() + ": " + d);
+            assertEquals(semantic[i][1], d.column(), s.get(i).path() + ": " + d);
         }
     }
 

@@ -10,9 +10,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 final class ParserTest {
 
+    // Ovde se proverava samo sintaksa: kratki programi u testovima namerno nisu semantički potpuni.
     private static Ast.Program parse(String source) {
         MiniC.Result result = MiniC.analyze(source);
-        assertTrue(result.ok(), () -> "neočekivana greška: " + result.errors());
+        assertTrue(result.syntaxOk(), () -> "neočekivana greška: " + result.errors());
         return result.program();
     }
 

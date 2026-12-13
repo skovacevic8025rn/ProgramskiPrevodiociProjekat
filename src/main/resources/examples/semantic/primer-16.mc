@@ -1,0 +1,12 @@
+int znak(int n) {
+    if (n > 0) {
+        return 1;
+    } else if (n < 0) {
+        return -1;
+    }
+}
+
+int main() {
+    print(znak(3));
+    return 0;
+}

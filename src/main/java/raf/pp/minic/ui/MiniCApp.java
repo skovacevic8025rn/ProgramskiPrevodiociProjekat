@@ -48,7 +48,7 @@ import raf.pp.minic.lexer.Token;
 import raf.pp.minic.parser.Ast;
 
 /**
- * Prozor za MiniC: levo editor sa bojenjem, desno tokeni / AST / gramatika, dole greške.
+ * Prozor za MiniC: levo editor sa bojenjem, desno tokeni / AST / semantika / gramatika, dole greške.
  * Analiza se pokreće sama pri svakoj izmeni teksta.
  */
 public final class MiniCApp extends Application {
@@ -64,9 +64,12 @@ public final class MiniCApp extends Application {
     private final ListView<Diagnostic> errorList = new ListView<>();
     private final Label lexStatus = new Label();
     private final Label parseStatus = new Label();
+    private final Label semanticStatus = new Label();
+    private final TextArea semanticReport = new TextArea();
     private final Label summary = new Label();
     private Tab tokensTab;
     private Tab astTab;
+    private Tab semanticTab;
     private Stage stage;
 
     @Override public void start(Stage stage) {
@@ -93,16 +96,19 @@ public final class MiniCApp extends Application {
         toolbar.setAlignment(Pos.CENTER_LEFT);
         toolbar.setPadding(new Insets(8, 10, 8, 10));
 
-        // ---- tabovi sa leve strane: tokeni, AST, gramatika ----
+        // ---- tabovi sa desne strane: tokeni, AST, semantika, gramatika ----
         setupTokenTable();
         tokensTab = new Tab("Tokeni", tokenTable);
         StackPane astPane = new StackPane(astTree, astPlaceholder);
         astTab = new Tab("AST", astPane);
+        semanticReport.setEditable(false);
+        semanticReport.getStyleClass().add("mono");
+        semanticTab = new Tab("Semantika", semanticReport);
         TextArea grammar = new TextArea(loadText("/gramatika.txt"));
         grammar.setEditable(false);
         grammar.getStyleClass().add("mono");
         Tab grammarTab = new Tab("Gramatika", grammar);
-        TabPane tabs = new TabPane(tokensTab, astTab, grammarTab);
+        TabPane tabs = new TabPane(tokensTab, astTab, semanticTab, grammarTab);
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
 
         SplitPane middle = new SplitPane(new VirtualizedScrollPane<>(code), tabs);
@@ -132,7 +138,7 @@ public final class MiniCApp extends Application {
         // ---- statusna traka ----
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox status = new HBox(20, lexStatus, parseStatus, spacer, summary);
+        HBox status = new HBox(20, lexStatus, parseStatus, semanticStatus, spacer, summary);
         status.setPadding(new Insets(6, 10, 6, 10));
         status.getStyleClass().add("status-bar");
 
@@ -142,7 +148,7 @@ public final class MiniCApp extends Application {
 
         Scene scene = new Scene(root, 1280, 760);
         scene.getStylesheets().add(MiniCApp.class.getResource("/minic.css").toExternalForm());
-        stage.setTitle("MiniC - leksička i sintaksna analiza");
+        stage.setTitle("MiniC - leksička, sintaksna i semantička analiza");
         stage.setScene(scene);
         stage.show();
 
@@ -162,6 +168,7 @@ public final class MiniCApp extends Application {
         tokensTab.setText("Tokeni (" + (result.tokens().size() - 1) + ")");
 
         showAst(result);
+        showSemantic(result);
         errorList.getItems().setAll(result.errors());
 
         setStatus(lexStatus, "Leksička analiza: ", result.lexicalOk() ? "uspešna" : "greška",
@@ -169,7 +176,13 @@ public final class MiniCApp extends Application {
         if (result.syntaxSkipped()) {
             setStatus(parseStatus, "Sintaksna analiza: ", "preskočena", "skipped");
         } else {
-            setStatus(parseStatus, "Sintaksna analiza: ", result.ok() ? "uspešna" : "greška",
+            setStatus(parseStatus, "Sintaksna analiza: ", result.syntaxOk() ? "uspešna" : "greška",
+                    result.syntaxOk() ? "ok" : "bad");
+        }
+        if (result.semanticSkipped()) {
+            setStatus(semanticStatus, "Semantička analiza: ", "preskočena", "skipped");
+        } else {
+            setStatus(semanticStatus, "Semantička analiza: ", result.ok() ? "uspešna" : "greška",
                     result.ok() ? "ok" : "bad");
         }
         if (result.ok()) {
@@ -192,6 +205,20 @@ public final class MiniCApp extends Application {
             astTree.setRoot(toItem(Ast.toTree(result.program())));
             astPlaceholder.setVisible(false);
             astTab.setText("AST (" + result.program().functions().size() + " funkcija)");
+        }
+    }
+
+    /** Izveštaj semantičke analize. Ako je bilo greške, vidi se do mesta greške. */
+    private void showSemantic(MiniC.Result result) {
+        if (result.semanticSkipped()) {
+            semanticReport.setText("Semantička analiza nije pokrenuta zbog leksičkih ili sintaksnih grešaka.");
+            semanticTab.setText("Semantika");
+        } else if (result.ok()) {
+            semanticReport.setText(result.semanticReport());
+            semanticTab.setText("Semantika");
+        } else {
+            semanticReport.setText(result.semanticReport() + "\n\n✗ " + result.errors().get(0));
+            semanticTab.setText("Semantika (Greška)");
         }
     }
 

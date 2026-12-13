@@ -26,6 +26,9 @@ final class Cli {
         if (result.program() != null) {
             System.out.println("Sintaksno stablo:");
             System.out.print(Ast.format(result.program()));
+            System.out.println();
+            System.out.println("Semantička analiza:");
+            System.out.println(result.semanticReport());
         }
         return result.ok() ? 0 : 1;
     }
