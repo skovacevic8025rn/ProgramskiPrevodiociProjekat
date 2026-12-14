@@ -10,7 +10,7 @@ import raf.pp.minic.parser.Ast;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Semantička analiza: imena i opsezi, potpisi funkcija, tipovi (po uzoru na testove sa vežbi). */
+// Semantička analiza: imena i opsezi, potpisi funkcija, tipovi (po uzoru na testove sa vežbi).
 final class SemanticTest {
 
     private static MiniC.Result ok(String source) {
@@ -28,8 +28,6 @@ final class SemanticTest {
         assertEquals(Phase.SEMANTIC, d.phase(), source);
         return d;
     }
-
-    // ---- imena i opsezi ----
 
     @Test void promenljivaPostajeVidljivaTekPosleDeklaracije() {
         Diagnostic d = error("int main() { print(x); int x = 1; return x; }");
@@ -74,7 +72,6 @@ final class SemanticTest {
         ok("int f() { return 1; } int main() { int f = 2; return f + f(); }");
     }
 
-    // ---- potpisi funkcija ----
 
     @Test void povratniTipNeRazlikujeDvaJednakaPotpisa() {
         Diagnostic d = error("int f(int x) { return x; } bool f(int y) { return true; } int main() { return 0; }");
@@ -113,7 +110,6 @@ final class SemanticTest {
         assertTrue(inner >= 0 && outer > inner, report);
     }
 
-    // ---- tipovi ----
 
     @Test void tipskeGreskeImajuMestoIOpis() {
         record Case(String source, String place, String detail) {}
@@ -166,7 +162,6 @@ final class SemanticTest {
         assertTrue(report.contains("b: string ← izraz: string"), report);
     }
 
-    // ---- izveštaj i redosled faza ----
 
     @Test void izvestajImaSveTriProlaza() {
         String report = ok("int f(int x) { return x; } int main() { int x = 2; { bool x = true; print(x); } return f(x); }")

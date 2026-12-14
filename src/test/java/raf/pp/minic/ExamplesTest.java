@@ -12,7 +12,7 @@ import raf.pp.minic.Diagnostic.Phase;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
+/*
  * Svi primeri iz resources/examples: ispravni prolaze sve tri analize,
  * a svaki primer greške daje tačno očekivanu vrstu greške.
  */
@@ -76,45 +76,79 @@ final class ExamplesTest {
         }
     }
 
-    @Test void pozicijeSemantickihGresaka() throws IOException {
-        int[][] semantic = {
-                {4, 9},   // Primer 1: Nedeklarisana promenljiva
-                {7, 11},  // Primer 2: Promenljiva van svog opsega
-                {6, 5},   // Primer 3: Isti potpis funkcije dva puta
-                {7, 11},  // Primer 4: Poziv nepostojece funkcije
-                {7, 16},  // Primer 5: Pogresan broj argumenata
-                {1, 34},  // Primer 6: Dupli parametri
-                {2, 12},  // Primer 7: Pogresan tip u deklaraciji
-                {6, 11},  // Primer 8: Pogresan tip argumenta
-                {2, 5},   // Primer 9: Pogresan tip povratne vrednosti
-                {1, 5}    // Primer 10: Ne vracaju sve putanje vrednost
+    // U sledeca tri testa pozicije su iste kao sto smo naveli u nasim primerima gresaka u miniC fajlovima
+    @Test
+    void pozicijeLeksickihGresaka() throws IOException {
+        int[][] lex = {
+                {3, 9},
+                {2, 15},
+                {2, 12},
+                {2, 18},
+                {2, 32},
+                {2, 21},
+                {2, 17},
+                {2, 32},
+                {2, 21},
+                {2, 14}
         };
 
-        List<Example> s = load("semantic");
+        List<Example> examples = load("lex");
 
-        for (int i = 0; i < semantic.length; i++) {
-            Diagnostic d = MiniC.analyze(s.get(i).source()).errors().get(0);
+        for (int i = 0; i < lex.length; i++) {
+            Diagnostic d = MiniC.analyze(examples.get(i).source()).errors().get(0);
 
-            assertEquals(semantic[i][0], d.line(), s.get(i).path() + ": " + d);
-            assertEquals(semantic[i][1], d.column(), s.get(i).path() + ": " + d);
+            assertEquals(lex[i][0], d.line(), examples.get(i).path());
+            assertEquals(lex[i][1], d.column(), examples.get(i).path());
         }
     }
 
-    /** Pozicije koje ste vi zapisali u SintaksneGreske.mc / LeksickeGreske.mc. */
-    @Test void pozicijeGreskaOdgovarajuOcekivanim() throws IOException {
-        int[][] syntax = {{3, 5}, {2, 15}, {3, 12}, {1, 10}, {4, 6}, {2, 13}, {2, 16}, {2, 12}, {3, 1}, {5, 13}};
-        List<Example> s = load("syntax");
+    @Test
+    void pozicijeSintaksnihGresaka() throws IOException {
+        int[][] syntax = {
+                {3, 5},
+                {2, 15},
+                {3, 12},
+                {1, 10},
+                {4, 6},
+                {2, 13},
+                {2, 16},
+                {2, 12},
+                {3, 1},
+                {5, 13}
+        };
+
+        List<Example> examples = load("syntax");
+
         for (int i = 0; i < syntax.length; i++) {
-            Diagnostic d = MiniC.analyze(s.get(i).source()).errors().get(0);
-            assertEquals(syntax[i][0], d.line(), s.get(i).path());
-            assertEquals(syntax[i][1], d.column(), s.get(i).path());
+            Diagnostic d = MiniC.analyze(examples.get(i).source()).errors().get(0);
+
+            assertEquals(syntax[i][0], d.line(), examples.get(i).path());
+            assertEquals(syntax[i][1], d.column(), examples.get(i).path());
         }
-        int[][] lex = {{3, 9}, {2, 15}, {2, 12}, {2, 18}, {2, 32}, {2, 21}, {2, 17}, {2, 32}, {2, 21}, {2, 14}};
-        List<Example> l = load("lex");
-        for (int i = 0; i < lex.length; i++) {
-            Diagnostic d = MiniC.analyze(l.get(i).source()).errors().get(0);
-            assertEquals(lex[i][0], d.line(), l.get(i).path());
-            assertEquals(lex[i][1], d.column(), l.get(i).path());
+    }
+
+    @Test
+    void pozicijeSemantickihGresaka() throws IOException {
+        int[][] semantic = {
+                {4, 9},
+                {7, 11},
+                {6, 5},
+                {7, 11},
+                {7, 16},
+                {1, 34},
+                {2, 12},
+                {6, 11},
+                {2, 5},
+                {1, 5}
+        };
+
+        List<Example> examples = load("semantic");
+
+        for (int i = 0; i < semantic.length; i++) {
+            Diagnostic d = MiniC.analyze(examples.get(i).source()).errors().get(0);
+
+            assertEquals(semantic[i][0], d.line(), examples.get(i).path());
+            assertEquals(semantic[i][1], d.column(), examples.get(i).path());
         }
     }
 }
