@@ -9,14 +9,9 @@ import raf.pp.minic.Diagnostic.Phase;
 
 import static raf.pp.minic.lexer.Token.Kind.*;
 
-/**
- * Leksička analiza: izvorni tekst -> tokeni.
- * Lexer ne staje na prvoj grešci. Prijavi je, preskoči pogrešan deo i nastavi,
- * pa korisnik odjednom vidi sve leksičke greške.
- */
 public final class Lexer {
 
-    /** Deo teksta [start, end). Koristi se za bojenje komentara. */
+
     public record Span(int start, int end) {}
 
     public record Result(List<Token> tokens, List<Diagnostic> errors, List<Span> comments) {}
@@ -111,7 +106,6 @@ public final class Lexer {
             return;
         }
 
-        // Nepoznat znak. Susedni nepoznati znakovi se prijavljuju zajedno kao jedna greška.
         while (!atEnd() && !isKnownStart(peek())) advance();
         String text = source.substring(start, pos);
         boolean single = text.codePointCount(0, text.length()) == 1;
@@ -119,7 +113,6 @@ public final class Lexer {
                 (single ? "neočekivan znak '" : "neočekivani znakovi '") + text + "'");
     }
 
-    /** Poziva se kad je otvarajući navodnik već pročitan. */
     private void scanString(int start, int startLine, int startCol) {
         String badMessage = null;
         int badLine = 0, badCol = 0, badOffset = 0;
@@ -145,8 +138,6 @@ public final class Lexer {
         if (badMessage != null) error(badLine, badCol, badOffset, 1, badMessage);
     }
 
-    // ---- pomoćne metode ----
-
     private void error(int l, int c, int offset, int length, String message) {
         errors.add(new Diagnostic(Phase.LEXICAL, l, c, offset, length, message));
     }
@@ -155,14 +146,13 @@ public final class Lexer {
 
     private char peek() { return atEnd() ? '\0' : source.charAt(pos); }
 
-    /** Pročita jedan karakter i ažurira liniju i kolonu. CRLF se računa kao jedan novi red. */
     private char advance() {
         char c = source.charAt(pos++);
         if (c == '\n') {
             line++;
             col = 1;
         } else if (c == '\r') {
-            if (peek() != '\n') { line++; col = 1; } // samo CR je novi red; kod CRLF broji '\n'
+            if (peek() != '\n') { line++; col = 1; }
         } else {
             col++;
         }
@@ -188,7 +178,6 @@ public final class Lexer {
 
     private static boolean isIdentPart(char c) { return isIdentStart(c) || isDigit(c); }
 
-    /** Da li karakter može da započne neki ispravan token (ili je razmak)? */
     private static boolean isKnownStart(char c) {
         return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '"'
                 || isDigit(c) || isIdentStart(c) || SYMBOL_CHARS.indexOf(c) >= 0;

@@ -9,7 +9,7 @@ import raf.pp.minic.Diagnostic;
 import raf.pp.minic.MiniC;
 import raf.pp.minic.parser.Ast;
 
-/** Isti prednji deo prevodioca iz konzole: tabela tokena, greške i AST. Bez prozora. */
+
 final class Cli {
     private Cli() {}
 

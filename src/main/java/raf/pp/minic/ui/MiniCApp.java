@@ -47,10 +47,6 @@ import raf.pp.minic.lexer.Lexer;
 import raf.pp.minic.lexer.Token;
 import raf.pp.minic.parser.Ast;
 
-/**
- * Prozor za MiniC: levo editor sa bojenjem, desno tokeni / AST / semantika / gramatika, dole greške.
- * Analiza se pokreće sama pri svakoj izmeni teksta.
- */
 public final class MiniCApp extends Application {
 
     private record Example(String label, String source) {
@@ -79,7 +75,6 @@ public final class MiniCApp extends Application {
         code.setParagraphGraphicFactory(LineNumberFactory.get(code));
         code.textProperty().addListener((observable, previous, text) -> analyze());
 
-        // ---- gornja traka ----
         ComboBox<Example> examples = new ComboBox<>();
         examples.setPromptText("Izaberi primer...");
         examples.getItems().addAll(loadExamples());
@@ -87,9 +82,9 @@ public final class MiniCApp extends Application {
         examples.valueProperty().addListener((observable, previous, chosen) -> {
             if (chosen != null) code.replaceText(chosen.source());
         });
-        Button open = new Button("Otvori...");
+        Button open = new Button("Otvori miniC fajl");
         open.setOnAction(event -> openFile());
-        Button save = new Button("Sačuvaj...");
+        Button save = new Button("Sačuvaj miniC fajl");
         save.setOnAction(event -> saveFile());
         HBox toolbar = new HBox(8, new Label("Primer:"), examples,
                 new Separator(Orientation.VERTICAL), open, save);
@@ -114,7 +109,6 @@ public final class MiniCApp extends Application {
         SplitPane middle = new SplitPane(new VirtualizedScrollPane<>(code), tabs);
         middle.setDividerPositions(0.52);
 
-        // ---- lista grešaka ----
         errorList.setPlaceholder(new Label("Nema grešaka."));
         errorList.getSelectionModel().selectedItemProperty().addListener((observable, previous, error) -> {
             if (error == null) return;
@@ -135,7 +129,6 @@ public final class MiniCApp extends Application {
         vertical.setOrientation(Orientation.VERTICAL);
         vertical.setDividerPositions(0.76);
 
-        // ---- statusna traka ----
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox status = new HBox(20, lexStatus, parseStatus, semanticStatus, spacer, summary);
@@ -148,15 +141,13 @@ public final class MiniCApp extends Application {
 
         Scene scene = new Scene(root, 1280, 760);
         scene.getStylesheets().add(MiniCApp.class.getResource("/minic.css").toExternalForm());
-        stage.setTitle("MiniC - leksička, sintaksna i semantička analiza");
+        stage.setTitle("MiniC sa prevodjenjem preko medjujezika");
         stage.setScene(scene);
         stage.show();
 
         if (examples.getItems().isEmpty()) analyze();
         else examples.setValue(examples.getItems().getFirst());
     }
-
-    // ------------------------------------------------------------------ analiza
 
     private void analyze() {
         String text = code.getText();
@@ -257,7 +248,6 @@ public final class MiniCApp extends Application {
         if (from < to) code.setStyleClass(from, to, style);
     }
 
-    /** Raspon za crveno označavanje greške. Greška na kraju datoteke označava poslednji znak. */
     private static int[] errorRange(Diagnostic error, String text) {
         if (text.isEmpty()) return null;
         int start = error.offset();
@@ -286,8 +276,6 @@ public final class MiniCApp extends Application {
         };
     }
 
-    // ------------------------------------------------------------ tabela tokena
-
     private void setupTokenTable() {
         tokenTable.getColumns().add(column("TYPE", token -> token.kind().name(), 130));
         tokenTable.getColumns().add(column("LEXEME", MiniC::lexemeText, 150));
@@ -308,7 +296,6 @@ public final class MiniCApp extends Application {
         return column;
     }
 
-    // -------------------------------------------------------- fajlovi i resursi
 
     private void openFile() {
         FileChooser chooser = new FileChooser();

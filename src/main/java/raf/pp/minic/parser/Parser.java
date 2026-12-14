@@ -9,11 +9,6 @@ import raf.pp.minic.lexer.Token;
 
 import static raf.pp.minic.lexer.Token.Kind.*;
 
-/**
- * Sintaksna analiza: tokeni -> AST. Rekurzivni spust, jedna metoda po pravilu gramatike
- * (vidi resources/gramatika.txt). Gramatika je faktorisana tako da se svaki izbor
- * odlučuje na osnovu samo jednog sledećeg tokena (LL(1)).
- */
 public final class Parser {
     private final List<Token> tokens;
     private int current;
@@ -25,7 +20,6 @@ public final class Parser {
         this.tokens = tokens;
     }
 
-    // program = functionDecl { functionDecl } EOF ;
     public Ast.Program parse() {
         if (check(EOF)) throw error(peek(), "program mora da sadrži bar jednu funkciju");
         List<Ast.FunctionDeclaration> functions = new ArrayList<>();
@@ -33,7 +27,6 @@ public final class Parser {
         return new Ast.Program(functions);
     }
 
-    // functionDecl = ("int" | "bool") IDENT "(" [ parameter { "," parameter } ] ")" block ;
     private Ast.FunctionDeclaration functionDecl() {
         if (!match(INT, BOOL)) throw error(peek(), "očekuje se povratni tip funkcije (int ili bool)");
         Token type = previous();
@@ -47,7 +40,6 @@ public final class Parser {
         return new Ast.FunctionDeclaration(type, name, parameters, block());
     }
 
-    // parameter = ("int" | "bool") IDENT ;
     private Ast.Parameter parameter() {
         if (!match(INT, BOOL)) throw error(peek(), "očekuje se tip parametra");
         Token type = previous();
@@ -55,7 +47,6 @@ public final class Parser {
         return new Ast.Parameter(type, name);
     }
 
-    // statement = declaration | IDENT namedStatementTail | printStmt | returnStmt | ifStmt | whileStmt | block ;
     private Ast.Stmt statement() {
         if (check(INT) || check(BOOL) || check(STRING)) return declaration();
         if (check(IDENT)) return namedStatement();
@@ -67,7 +58,6 @@ public final class Parser {
         throw error(peek(), "očekuje se naredba");
     }
 
-    // declaration = ("int" | "bool" | "string") IDENT "=" expression ";" ;
     private Ast.VarDeclaration declaration() {
         Token type = advance();
         Token name = consume(IDENT, "očekuje se ime promenljive");
@@ -77,8 +67,6 @@ public final class Parser {
         return new Ast.VarDeclaration(type, name, initializer);
     }
 
-    // namedStatementTail = "=" expression ";" | callSuffix ";" ;
-    // Naredba koja počinje imenom je dodela ili poziv. Odlučuje sledeći token: '=' ili '('.
     private Ast.Stmt namedStatement() {
         Token name = consume(IDENT, "očekuje se ime");
         if (match(ASSIGN)) {
@@ -94,7 +82,6 @@ public final class Parser {
         throw error(peek(), "očekuje se '=' ili '(' posle imena '" + name.lexeme() + "'");
     }
 
-    // printStmt = "print" "(" expression ")" ";" ;
     private Ast.Print printStmt() {
         consume(PRINT, "očekuje se 'print'");
         consume(LPAREN, "očekuje se '(' posle print");
@@ -104,7 +91,6 @@ public final class Parser {
         return new Ast.Print(value);
     }
 
-    // returnStmt = "return" expression ";" ;
     private Ast.Return returnStmt() {
         Token keyword = consume(RETURN, "očekuje se 'return'");
         Ast.Expr value = expression();
@@ -112,8 +98,6 @@ public final class Parser {
         return new Ast.Return(keyword, value);
     }
 
-    // ifStmt = "if" "(" expression ")" statement [ "else" statement ] ;
-    // else se vezuje za najbliži if koji još nema else: match(ELSE) se poziva odmah posle then-grane.
     private Ast.If ifStmt() {
         Token keyword = consume(IF, "očekuje se 'if'");
         consume(LPAREN, "očekuje se '(' posle if");
@@ -124,7 +108,6 @@ public final class Parser {
         return new Ast.If(keyword, condition, thenBranch, elseBranch);
     }
 
-    // whileStmt = "while" "(" expression ")" block ;
     private Ast.While whileStmt() {
         Token keyword = consume(WHILE, "očekuje se 'while'");
         consume(LPAREN, "očekuje se '(' posle while");
@@ -133,7 +116,6 @@ public final class Parser {
         return new Ast.While(keyword, condition, block());
     }
 
-    // block = "{" { statement } "}" ;
     private Ast.Block block() {
         consume(LBRACE, "očekuje se '{' na početku bloka");
         List<Ast.Stmt> statements = new ArrayList<>();
@@ -141,13 +123,8 @@ public final class Parser {
         consume(RBRACE, "očekuje se '}' na kraju bloka");
         return new Ast.Block(statements);
     }
-
-    // ---- izrazi: svaki nivo prioriteta je jedna metoda, niži prioritet je viši u pozivima ----
-
-    // expression = equality ;
     private Ast.Expr expression() { return equality(); }
 
-    // equality = comparison { ("==" | "!=") comparison } ;
     private Ast.Expr equality() {
         Ast.Expr expr = comparison();
         while (match(EQUAL_EQUAL, BANG_EQUAL)) {
@@ -157,7 +134,6 @@ public final class Parser {
         return expr;
     }
 
-    // comparison = term { ("<" | "<=" | ">" | ">=") term } ;
     private Ast.Expr comparison() {
         Ast.Expr expr = term();
         while (match(LESS, LESS_EQUAL, GREATER, GREATER_EQUAL)) {
@@ -167,7 +143,6 @@ public final class Parser {
         return expr;
     }
 
-    // term = factor { ("+" | "-") factor } ;
     private Ast.Expr term() {
         Ast.Expr expr = factor();
         while (match(PLUS, MINUS)) {
@@ -177,7 +152,6 @@ public final class Parser {
         return expr;
     }
 
-    // factor = unary { ("*" | "/") unary } ;
     private Ast.Expr factor() {
         Ast.Expr expr = unary();
         while (match(STAR, SLASH)) {
@@ -187,7 +161,6 @@ public final class Parser {
         return expr;
     }
 
-    // unary = ("-" | "!") unary | primary ;
     private Ast.Expr unary() {
         if (match(MINUS, BANG)) {
             Token op = previous();
@@ -196,7 +169,6 @@ public final class Parser {
         return primary();
     }
 
-    // primary = NUMBER | STRING_LITERAL | "true" | "false" | IDENT [ callSuffix ] | "(" expression ")" ;
     private Ast.Expr primary() {
         if (match(NUMBER)) return new Ast.IntLiteral(Integer.parseInt(previous().lexeme()));
         if (match(STRING_LITERAL)) return new Ast.StringLiteral((String) previous().literal());
@@ -214,7 +186,6 @@ public final class Parser {
         throw error(peek(), "očekuje se izraz");
     }
 
-    // callSuffix = "(" [ expression { "," expression } ] ")" ;   (ime je već pročitano)
     private Ast.FunctionCall callSuffix(Token name) {
         consume(LPAREN, "očekuje se '(' posle imena funkcije");
         List<Ast.Expr> arguments = new ArrayList<>();
@@ -225,7 +196,6 @@ public final class Parser {
         return new Ast.FunctionCall(name, arguments);
     }
 
-    // ---- pomoćne metode ----
 
     private boolean match(Token.Kind... kinds) {
         for (Token.Kind kind : kinds) {

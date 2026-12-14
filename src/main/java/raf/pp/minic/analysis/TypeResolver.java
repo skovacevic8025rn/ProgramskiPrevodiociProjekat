@@ -11,10 +11,7 @@ import raf.pp.minic.parser.Ast;
 
 import static raf.pp.minic.lexer.Token.Kind.*;
 
-/**
- * Treći prolaz semantičke analize: tipovi izraza, izbor preopterećene funkcije
- * i provera da sve putanje kroz funkciju vraćaju vrednost.
- */
+
 public final class TypeResolver {
     public record Result(Map<Ast.Expr, Token.Kind> expressionTypes,
                          Map<Ast.FunctionCall, Ast.FunctionDeclaration> calls) {
@@ -24,19 +21,14 @@ public final class TypeResolver {
         }
     }
 
-    // Veze tokena sa promenljivama koje je odredio NameResolver.
     private Map<Token, NameResolver.Variable> variables;
 
-    // Tabela potpisa koju je napravio FunctionResolver.
     private Map<String, Ast.FunctionDeclaration> functions;
 
-    // Izračunati tip svakog izraza. IdentityHashMap jer su dva ista literala jednaka record-a.
     private final Map<Ast.Expr, Token.Kind> expressionTypes = new IdentityHashMap<>();
 
-    // Izabrana deklaracija funkcije za svaki poziv.
     private final Map<Ast.FunctionCall, Ast.FunctionDeclaration> calls = new IdentityHashMap<>();
 
-    // Očekivani povratni tip trenutno analizirane funkcije.
     private Token.Kind returnType;
 
     private final Consumer<String> report;
@@ -173,7 +165,6 @@ public final class TypeResolver {
         return variables.get(name).type();
     }
 
-    /** Petlja sama ne garantuje povratak: može da se ne izvrši nijednom. */
     private boolean guaranteesReturn(Ast.Stmt stmt) {
         if (stmt instanceof Ast.Return) return true;
         if (stmt instanceof Ast.Block block) {

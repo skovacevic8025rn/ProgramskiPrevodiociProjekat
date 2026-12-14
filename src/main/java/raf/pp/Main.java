@@ -3,7 +3,7 @@ package raf.pp;
 import javafx.application.Application;
 import raf.pp.minic.ui.MiniCApp;
 
-/**
+/*
  * Pokretanje:
  *   bez argumenata  -> otvara prozor
  *   Main fajl.mc    -> ispisuje tokene i AST u konzoli

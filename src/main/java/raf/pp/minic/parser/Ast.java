@@ -5,10 +5,7 @@ import java.util.List;
 
 import raf.pp.minic.lexer.Token;
 
-/**
- * AST čvorovi (isti oblik kao na vežbama, da kasnije faze mogu da se nadovežu).
- * Pored čvorova ovde je i pretvaranje stabla u opšte stablo za prikaz (toTree / format).
- */
+
 public final class Ast {
     private Ast() {}
 
@@ -46,15 +43,11 @@ public final class Ast {
     public record Unary(Token operator, Expr right) implements Expr {}
     public record Binary(Expr left, Token operator, Expr right) implements Expr {}
 
-    // ---------------------------------------------------------------- prikaz
-
-    /** Opšti čvor stabla za prikaz: tekst i deca. Koristi ga i TreeView i tekstualni ispis. */
     public record Node(String label, List<Node> children) {
         public Node(String label, Node... children) { this(label, List.of(children)); }
         public Node { children = List.copyOf(children); }
     }
 
-    /** Tekstualni ispis stabla, uvlačenje od po dva razmaka. */
     public static String format(Program program) {
         StringBuilder out = new StringBuilder();
         write(toTree(program), 0, out);

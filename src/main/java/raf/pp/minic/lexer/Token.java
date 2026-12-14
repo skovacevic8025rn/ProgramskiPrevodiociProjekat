@@ -1,11 +1,5 @@
 package raf.pp.minic.lexer;
 
-/**
- * Token: vrsta, tekst (lexeme), vrednost (literal), pozicija.
- * line i column počinju od 1, offset je indeks prvog karaktera u izvornom tekstu.
- * literal je Integer za NUMBER, String (bez navodnika) za STRING_LITERAL,
- * Boolean za TRUE/FALSE, a za sve ostale tokene null.
- */
 public record Token(Kind kind, String lexeme, Object literal, int line, int column, int offset) {
 
     public enum Kind {
@@ -18,6 +12,5 @@ public record Token(Kind kind, String lexeme, Object literal, int line, int colu
         EOF
     }
 
-    /** Poslednja kolona tokena (svi tokeni su u jednom redu). */
     public int endColumn() { return column + Math.max(lexeme.length(), 1) - 1; }
 }

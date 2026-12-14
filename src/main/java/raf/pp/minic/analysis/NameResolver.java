@@ -9,10 +9,6 @@ import java.util.function.Consumer;
 import raf.pp.minic.lexer.Token;
 import raf.pp.minic.parser.Ast;
 
-/**
- * Prvi prolaz semantičke analize: imena i opsezi.
- * Svaku upotrebu promenljive vezuje za njenu deklaraciju u najbližem vidljivom opsegu.
- */
 public final class NameResolver {
     public record Variable(Token name, Token.Kind type) {}
 

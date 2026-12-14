@@ -1,6 +1,5 @@
 package raf.pp.minic;
 
-/** Jedna greška (leksička, sintaksna ili semantička) sa tačnom pozicijom u izvornom kodu. */
 public record Diagnostic(Phase phase, int line, int column, int offset, int length, String message) {
 
     public enum Phase {

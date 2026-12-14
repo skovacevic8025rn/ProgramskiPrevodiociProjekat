@@ -16,13 +16,10 @@ import raf.pp.minic.parser.Ast;
 import raf.pp.minic.parser.ParseException;
 import raf.pp.minic.parser.Parser;
 
-/** Ceo prednji deo prevodioca: leksička, sintaksna pa semantička analiza. */
+
 public final class MiniC {
     private MiniC() {}
 
-    /**
-     * promenljiva za svaku upotrebu imena, tabela potpisa, tipovi izraza i izabrana funkcija za svaki poziv.
-     */
     public record Analysis(Map<Token, NameResolver.Variable> variables,
                            Map<String, Ast.FunctionDeclaration> functions,
                            TypeResolver.Result types) {
@@ -32,12 +29,6 @@ public final class MiniC {
         }
     }
 
-    /**
-     * Rezultat analize. Svaka faza se pokreće samo ako je prethodna prošla.
-     * program je null ako leksička ili sintaksna analiza nije prošla.
-     * analysis je null ako semantička analiza nije prošla (ili nije pokrenuta).
-     * semanticReport je izveštaj semantičke analize, vidljiv i do mesta greške.
-     */
     public record Result(List<Token> tokens, List<Lexer.Span> comments,
                          List<Diagnostic> errors, Ast.Program program,
                          Analysis analysis, String semanticReport) {
@@ -74,7 +65,7 @@ public final class MiniC {
         }
     }
 
-    /** Tri prolaza semantičke analize redom. Staje na prvoj grešci. */
+
     private static Analysis analyzeSemantic(Ast.Program program, Consumer<String> report) {
         report.accept("1. IMENA I OPSEZI");
         var variables = new NameResolver(report).analyze(program);
@@ -92,7 +83,6 @@ public final class MiniC {
         return new Analysis(variables, functions, types);
     }
 
-    /** Tekstualna tabela tokena (isti stupci kao u prozoru), za ispis iz konzole. */
     public static String tokenTable(List<Token> tokens) {
         List<String> lines = new ArrayList<>();
         lines.add(String.format("%-15s %-14s %-10s %s", "TYPE", "LEXEME", "LITERAL", "LINE:COLUMNS"));
