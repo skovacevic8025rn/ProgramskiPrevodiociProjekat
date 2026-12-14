@@ -1,9 +1,14 @@
+int max(int a, int b) {
+    if (a > b) { return a; }
+    return b;
+}
+
+int max(int x, int y) {
+    if (x < y) { return y; }
+    return x;
+}
+
 int main() {
-    int n = 3;
-    while (n > 0) {
-        int poslednji = n;
-        n = n - 1;
-    }
-    print(poslednji);
+    print(max(3, 8));
     return 0;
 }

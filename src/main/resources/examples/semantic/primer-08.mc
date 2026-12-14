@@ -1,9 +1,8 @@
-int faktorijal(int n) {
-    if (n < 2) { return 1; }
-    return n * faktorijal(n - 1);
+bool jeParan(int n) {
+    return n - (n / 2) * 2 == 0;
 }
 
 int main() {
-    print(faktorijel(5));
+    print(jeParan(true));
     return 0;
 }

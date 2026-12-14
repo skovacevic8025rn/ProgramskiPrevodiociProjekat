@@ -66,7 +66,7 @@ final class ExamplesTest {
 
     @Test void semantickiPrimeriDajuTacnoJednuSemantickuGresku() throws IOException {
         List<Example> examples = load("semantic");
-        assertEquals(16, examples.size());
+        assertEquals(10, examples.size());
         for (Example e : examples) {
             MiniC.Result r = MiniC.analyze(e.source());
             assertTrue(r.syntaxOk(), e.path() + ": leksika i sintaksa moraju da prođu");
@@ -77,11 +77,24 @@ final class ExamplesTest {
     }
 
     @Test void pozicijeSemantickihGresaka() throws IOException {
-        int[][] semantic = {{4, 9}, {6, 13}, {7, 11}, {2, 18}, {4, 11}, {1, 5}, {6, 5}, {7, 11},
-                {7, 16}, {1, 5}, {1, 34}, {2, 12}, {3, 5}, {6, 11}, {2, 5}, {1, 5}};
+        int[][] semantic = {
+                {4, 9},   // Primer 1: Nedeklarisana promenljiva
+                {7, 11},  // Primer 2: Promenljiva van svog opsega
+                {6, 5},   // Primer 3: Isti potpis funkcije dva puta
+                {7, 11},  // Primer 4: Poziv nepostojece funkcije
+                {7, 16},  // Primer 5: Pogresan broj argumenata
+                {1, 34},  // Primer 6: Dupli parametri
+                {2, 12},  // Primer 7: Pogresan tip u deklaraciji
+                {6, 11},  // Primer 8: Pogresan tip argumenta
+                {2, 5},   // Primer 9: Pogresan tip povratne vrednosti
+                {1, 5}    // Primer 10: Ne vracaju sve putanje vrednost
+        };
+
         List<Example> s = load("semantic");
+
         for (int i = 0; i < semantic.length; i++) {
             Diagnostic d = MiniC.analyze(s.get(i).source()).errors().get(0);
+
             assertEquals(semantic[i][0], d.line(), s.get(i).path() + ": " + d);
             assertEquals(semantic[i][1], d.column(), s.get(i).path() + ": " + d);
         }

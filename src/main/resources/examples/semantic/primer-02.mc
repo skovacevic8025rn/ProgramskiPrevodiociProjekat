@@ -1,10 +1,9 @@
 int main() {
-    int i = 1;
-    while (i <= 3) {
-        int kvadrat = i * i;
-        print(kvadrat);
-        int kvadrat = kvadrat + 1;
-        i = i + 1;
+    int n = 3;
+    while (n > 0) {
+        int poslednji = n;
+        n = n - 1;
     }
+    print(poslednji);
     return 0;
 }

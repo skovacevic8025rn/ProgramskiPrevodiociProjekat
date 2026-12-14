@@ -1,10 +1,8 @@
-int max(int a, int b) {
-    if (a > b) { return a; }
-    return b;
+bool jePozitivan(int n) {
+    return n;
 }
 
 int main() {
-    int veci = max(3);
-    print(veci);
+    print(jePozitivan(4));
     return 0;
 }

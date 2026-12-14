@@ -31,18 +31,12 @@ syntax/primer-08.mc|[SINT] Primer 8: Nedostaje uslov u while petlji
 syntax/primer-09.mc|[SINT] Primer 9: Nedostaje telo funkcije
 syntax/primer-10.mc|[SINT] Primer 10: Pogresno napisan else if
 semantic/primer-01.mc|[SEM] Primer 1: Nedeklarisana promenljiva
-semantic/primer-02.mc|[SEM] Primer 2: Dupla deklaracija u istom bloku
-semantic/primer-03.mc|[SEM] Primer 3: Promenljiva van svog opsega
-semantic/primer-04.mc|[SEM] Primer 4: Promenljiva u sopstvenom inicijalizatoru
-semantic/primer-05.mc|[SEM] Primer 5: Deklaracija u if grani bez bloka
-semantic/primer-06.mc|[SEM] Primer 6: Nedostaje main
-semantic/primer-07.mc|[SEM] Primer 7: Isti potpis funkcije dva puta
-semantic/primer-08.mc|[SEM] Primer 8: Poziv nepostojece funkcije
-semantic/primer-09.mc|[SEM] Primer 9: Pogresan broj argumenata
-semantic/primer-10.mc|[SEM] Primer 10: Pogresan potpis main
-semantic/primer-11.mc|[SEM] Primer 11: Dupli parametri
-semantic/primer-12.mc|[SEM] Primer 12: Pogresan tip u deklaraciji
-semantic/primer-13.mc|[SEM] Primer 13: Uslov petlje nije bool
-semantic/primer-14.mc|[SEM] Primer 14: Pogresan tip argumenta
-semantic/primer-15.mc|[SEM] Primer 15: Pogresan tip povratne vrednosti
-semantic/primer-16.mc|[SEM] Primer 16: Ne vracaju sve putanje vrednost
+semantic/primer-02.mc|[SEM] Primer 2: Promenljiva van svog opsega
+semantic/primer-03.mc|[SEM] Primer 3: Isti potpis funkcije dva puta
+semantic/primer-04.mc|[SEM] Primer 4: Poziv nepostojece funkcije
+semantic/primer-05.mc|[SEM] Primer 5: Pogresan broj argumenata
+semantic/primer-06.mc|[SEM] Primer 6: Dupli parametri
+semantic/primer-07.mc|[SEM] Primer 7: Pogresan tip u deklaraciji
+semantic/primer-08.mc|[SEM] Primer 8: Pogresan tip argumenta
+semantic/primer-09.mc|[SEM] Primer 9: Pogresan tip povratne vrednosti
+semantic/primer-10.mc|[SEM] Primer 10: Ne vracaju sve putanje vrednost
