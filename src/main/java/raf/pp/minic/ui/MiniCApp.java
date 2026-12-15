@@ -42,7 +42,10 @@ import org.fxmisc.richtext.CodeArea;
 import org.fxmisc.richtext.LineNumberFactory;
 
 import raf.pp.minic.Diagnostic;
-import raf.pp.minic.MiniC;
+import raf.pp.minic.ui.MiniCApp;
+import raf.pp.minic.codegen.JasminGenerator;
+import raf.pp.minic.ir.IrGenerator;
+import raf.pp.minic.ir.IrProgram;
 import raf.pp.minic.lexer.Lexer;
 import raf.pp.minic.lexer.Token;
 import raf.pp.minic.parser.Ast;
@@ -62,10 +65,14 @@ public final class MiniCApp extends Application {
     private final Label parseStatus = new Label();
     private final Label semanticStatus = new Label();
     private final TextArea semanticReport = new TextArea();
+    private final TextArea irText = new TextArea();
+    private final TextArea jasminText = new TextArea();
+    private String lastJasmin = "";
     private final Label summary = new Label();
     private Tab tokensTab;
     private Tab astTab;
     private Tab semanticTab;
+    private TabPane tabs;
     private Stage stage;
 
     @Override public void start(Stage stage) {
@@ -86,8 +93,11 @@ public final class MiniCApp extends Application {
         open.setOnAction(event -> openFile());
         Button save = new Button("Sačuvaj miniC fajl");
         save.setOnAction(event -> saveFile());
+        Button saveJasmin = new Button("Sačuvaj Jasmin (.j)");
+        saveJasmin.setOnAction(event -> saveJasmin());
         HBox toolbar = new HBox(8, new Label("Primer:"), examples,
-                new Separator(Orientation.VERTICAL), open, save);
+                new Separator(Orientation.VERTICAL), open, save,
+                new Separator(Orientation.VERTICAL), saveJasmin);
         toolbar.setAlignment(Pos.CENTER_LEFT);
         toolbar.setPadding(new Insets(8, 10, 8, 10));
 
@@ -103,7 +113,15 @@ public final class MiniCApp extends Application {
         grammar.setEditable(false);
         grammar.getStyleClass().add("mono");
         Tab grammarTab = new Tab("Gramatika", grammar);
-        TabPane tabs = new TabPane(tokensTab, astTab, semanticTab, grammarTab);
+        irText.setEditable(false);
+        irText.getStyleClass().add("mono");
+        irText.setPromptText("Međujezik se prikazuje kada je program ispravan.");
+        jasminText.setEditable(false);
+        jasminText.getStyleClass().add("mono");
+        jasminText.setPromptText("Jasmin kod se prikazuje kada je program ispravan.");
+        TabPane tabs = new TabPane(tokensTab, astTab, semanticTab,
+                new Tab("IR", irText), new Tab("Jasmin", jasminText), grammarTab);
+        this.tabs = tabs;
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
 
         SplitPane middle = new SplitPane(new VirtualizedScrollPane<>(code), tabs);
@@ -141,7 +159,7 @@ public final class MiniCApp extends Application {
 
         Scene scene = new Scene(root, 1280, 760);
         scene.getStylesheets().add(MiniCApp.class.getResource("/minic.css").toExternalForm());
-        stage.setTitle("MiniC sa prevodjenjem preko medjujezika");
+        stage.setTitle("MiniC sa prevođenjem preko međujezika");
         stage.setScene(scene);
         stage.show();
 
@@ -160,6 +178,7 @@ public final class MiniCApp extends Application {
 
         showAst(result);
         showSemantic(result);
+        showBackend(result);
         errorList.getItems().setAll(result.errors());
 
         setStatus(lexStatus, "Leksička analiza: ", result.lexicalOk() ? "uspešna" : "greška",
@@ -181,6 +200,38 @@ public final class MiniCApp extends Application {
                     + result.program().functions().size() + " funkcija");
         } else {
             summary.setText("Pronađeno grešaka: " + result.errors().size());
+        }
+    }
+
+    /** Generiše međujezik (troadresni kod) i Jasmin asemblerski kod za ispravan program. */
+    private void showBackend(MiniC.Result result) {
+        if (!result.ok()) {
+            irText.setText("Međujezik nije generisan jer program ima grešaka.");
+            jasminText.setText("Jasmin kod nije generisan jer program ima grešaka.");
+            lastJasmin = "";
+            return;
+        }
+        IrProgram ir = IrGenerator.generate(result.program(), result.analysis());
+        irText.setText(ir.format());
+        lastJasmin = JasminGenerator.generate(ir);
+        jasminText.setText(lastJasmin);
+    }
+
+    private void saveJasmin() {
+        if (lastJasmin.isEmpty()) {
+            new Alert(Alert.AlertType.INFORMATION, "Program mora biti ispravan da bi se generisao Jasmin kod.").showAndWait();
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Sačuvaj Jasmin kod");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Jasmin (*.j)", "*.j"));
+        chooser.setInitialFileName(JasminGenerator.CLASS_NAME + ".j");
+        File file = chooser.showSaveDialog(stage);
+        if (file == null) return;
+        try {
+            Files.writeString(file.toPath(), lastJasmin, StandardCharsets.US_ASCII);
+        } catch (IOException ex) {
+            new Alert(Alert.AlertType.ERROR, "Ne mogu da sačuvam fajl: " + ex.getMessage()).showAndWait();
         }
     }
 
