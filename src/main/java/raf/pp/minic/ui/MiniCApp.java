@@ -42,7 +42,7 @@ import org.fxmisc.richtext.CodeArea;
 import org.fxmisc.richtext.LineNumberFactory;
 
 import raf.pp.minic.Diagnostic;
-import raf.pp.minic.ui.MiniCApp;
+import raf.pp.minic.MiniC;
 import raf.pp.minic.codegen.JasminGenerator;
 import raf.pp.minic.ir.IrGenerator;
 import raf.pp.minic.ir.IrProgram;
